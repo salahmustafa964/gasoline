@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12303b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الجازولين">
+<link rel="manifest" href="manifest.webmanifest?v=21">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>الرئيسية</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20"></head>
+<link rel="stylesheet" href="style.css?v=21"></head>
 <body><div class="shell" id="shell">
-<aside class="side"><h2 id="app"></h2><nav id="nav"></nav><div class="ver">إصدار 20</div></aside>
+<aside class="side"><h2 id="app"></h2><nav id="nav"></nav><button class="btn sm alt inst" id="inst" type="button" hidden>تثبيت التطبيق على الجهاز</button><div class="ver">إصدار 21</div></aside>
+<div class="scrim" id="scrim"></div>
 <main class="main">
  <div class="top"><div class="lead"><button class="tgl" id="tgl" type="button" aria-expanded="true" aria-label="إخفاء القائمة" title="إخفاء / إظهار القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="date" id="today"></div></div><div class="pbar" id="pbar" hidden><label for="per">الفترة</label><select id="per"></select><button class="btn sm alt" id="padd" type="button">+ فترة جديدة</button></div>
  <div><span class="who" id="who"></span> <button class="btn ghost" id="out">خروج</button></div></div>
@@ -13,11 +22,12 @@
  <section id="view"></section>
 </main></div>
 <script type="module">
+navigator.serviceWorker&&navigator.serviceWorker.register("sw.js?v=21").catch(()=>{});
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,getDocs,collection,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {firebaseConfig,APP_NAME} from "./firebase-config.js?v=20";
-import {openForm} from "./js/dlg.js?v=20";
+import {firebaseConfig,APP_NAME} from "./firebase-config.js?v=21";
+import {openForm} from "./js/dlg.js?v=21";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const PAGES=[
  ["dashboard","الرئيسية",["admin","accountant"]],
@@ -38,7 +48,14 @@ out.onclick=()=>signOut(auth);
 const shell=document.getElementById("shell"),tgl=document.getElementById("tgl");
 const setC=c=>{shell.classList.toggle("collapsed",c);tgl.setAttribute("aria-expanded",String(!c));tgl.setAttribute("aria-label",c?"إظهار القائمة":"إخفاء القائمة");try{localStorage.setItem("sbc",c?"1":"0")}catch{}};
 let c0=false;try{c0=localStorage.getItem("sbc")==="1"}catch{}
-setC(c0);tgl.onclick=()=>setC(!shell.classList.contains("collapsed"));
+setC(c0);
+const mq=matchMedia("(max-width:900px)"),setOpen=o=>{shell.classList.toggle("open",o);if(mq.matches){tgl.setAttribute("aria-expanded",String(o));tgl.setAttribute("aria-label",o?"إغلاق القائمة":"فتح القائمة")}};
+tgl.onclick=()=>{if(mq.matches)setOpen(!shell.classList.contains("open"));else setC(!shell.classList.contains("collapsed"))};
+document.getElementById("scrim").onclick=()=>setOpen(false);
+nav.addEventListener("click",()=>{if(mq.matches)setOpen(false)});
+let dip=null;const inst=document.getElementById("inst");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;inst.hidden=false});
+inst.onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch{}dip=null;inst.hidden=true};
 onAuthStateChanged(auth,async u=>{
  if(!u){location.href="login.html";return}
  const s=await getDoc(doc(db,"users",u.uid));
@@ -46,7 +63,7 @@ onAuthStateChanged(auth,async u=>{
  const d=s.data();who.textContent=d.name+" ("+ROLE[d.role]+")";
  const allowed=PAGES.filter(p=>p[2].includes(d.role));
  const BUILT=["dashboard","purchases","reps","sales","accounts","inventory","settlement","expenses","reports","audit","periods"];
- BUILT.forEach(k=>{if(allowed.some(p=>p[0]===k))import(`./js/${k}.js?v=20`).catch(()=>{})});
+ BUILT.forEach(k=>{if(allowed.some(p=>p[0]===k))import(`./js/${k}.js?v=21`).catch(()=>{})});
 
  const isStaff=["admin","accountant"].includes(d.role),PP=["dashboard","sales","purchases","inventory","settlement","expenses","reports"];
  const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -78,7 +95,7 @@ onAuthStateChanged(auth,async u=>{
   if(BUILT.includes(p[0])){
    if(PP.includes(p[0])&&isStaff&&!cur){view.innerHTML='<div class="panel"><h2>لا توجد فترة</h2><p class="soon">أنشئ أول فترة من زر "+ فترة جديدة" أعلى الصفحة (للمدير)، ثم ابدأ بتسجيل الشحنة.</p></div>';return}
    const box=document.createElement("div");view.replaceChildren(box);
-   try{const m=await import(`./js/${p[0]}.js?v=20`);if(view.firstChild!==box)return;await m.render(box,{db,auth,user:{uid:u.uid,name:d.name,role:d.role,repId:d.repId||""},period:cur})}
+   try{const m=await import(`./js/${p[0]}.js?v=21`);if(view.firstChild!==box)return;await m.render(box,{db,auth,user:{uid:u.uid,name:d.name,role:d.role,repId:d.repId||""},period:cur})}
    catch(e){box.innerHTML='<div class="panel"><div class="err">تعذّر تحميل الصفحة: '+String(e.message).replace(/</g,"&lt;")+'</div></div>'}
    return}
   view.innerHTML=p[0]==="dashboard"?

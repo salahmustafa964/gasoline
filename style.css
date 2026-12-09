@@ -34,7 +34,7 @@ input{width:100%;padding:.8rem;border:1.5px solid var(--line);border-radius:.4re
 .stat span{color:var(--muted)}
 .panel{background:var(--card);padding:1.5rem;border-radius:.5rem;margin-top:1rem}
 .soon{color:var(--muted)}
-@media(max-width:760px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.side nav{display:flex;flex-wrap:wrap}.side nav a{border-right:0;border-bottom:3px solid transparent}.side nav a.on{border-bottom-color:var(--amber)}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.2rem 1rem}
 .preview{margin-top:1rem;padding:1rem;background:var(--paper);border-radius:.4rem;border-right:5px solid var(--amber);font-weight:700}
@@ -92,3 +92,35 @@ h3{margin:1.4rem 0 .4rem}
 .pbar .btn{margin:0}
 .lockbar{background:#f6e7c4;border-right:5px solid var(--amber);padding:.7rem 1rem;margin-bottom:1rem;font-weight:600;border-radius:.3rem}
 .ver{padding:1rem 1.2rem;color:#7f9aa6;font-size:.8rem}
+
+.scrim{display:none}
+.top{position:sticky;top:0;z-index:20;background:var(--paper)}
+.inst{margin:1rem 1.2rem 0;width:calc(100% - 2.4rem)}
+@media(max-width:900px){
+ html{font-size:16px}
+ .shell,.shell.collapsed{grid-template-columns:1fr}
+ .side,.shell.collapsed .side{display:block;position:fixed;top:0;bottom:0;right:0;left:auto;width:min(18rem,84vw);height:100%;z-index:60;transform:translateX(105%);transition:transform .22s ease;padding-top:calc(1.2rem + env(safe-area-inset-top));box-shadow:-8px 0 24px #0006;overflow:auto}
+ .shell.open .side{transform:none}
+ .shell.open .scrim{display:block;position:fixed;inset:0;background:#12303b99;z-index:55}
+ .side nav a{padding:.95rem 1.2rem}
+ .main{padding:0 .85rem calc(5rem + env(safe-area-inset-bottom))}
+ .top{padding:calc(.6rem + env(safe-area-inset-top)) 0 .6rem;margin-bottom:1rem;gap:.5rem}
+ .top .date{font-size:.95rem}
+ .lead{flex:1;min-width:0}
+ .pbar{width:100%}.pbar select{flex:1;min-width:0}
+ .who{display:none}
+ .pbar{order:3}
+ .pbar label{font-size:.9rem}
+ .top .btn.ghost{min-height:40px;padding:.3rem .9rem}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+ .stat{padding:.9rem}.stat b{font-size:1.3rem}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{padding:1rem}
+ .btn{min-height:44px}.btn.sm{min-height:40px;padding:.4rem .9rem}
+ input,select{min-height:44px}
+ .tbl{min-width:34rem}.tbl th,.tbl td{padding:.5rem .6rem}
+ .page-head h2{font-size:1.3rem}
+ dialog{max-height:92vh;overflow:auto}
+}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.dlg-actions{flex-direction:column}}
+@media(display-mode:standalone){body{overscroll-behavior-y:none}}

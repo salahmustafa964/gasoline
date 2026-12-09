@@ -1,7 +1,7 @@
-import {openForm,fe} from "./dlg.js?v=20";
-import {editSale} from "./edits.js?v=20";
+import {openForm,fe} from "./dlg.js?v=21";
+import {editSale} from "./edits.js?v=21";
 import {collection,doc,runTransaction,serverTimestamp,query,orderBy,limit,getDocs,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {n,f,esc,localToday} from "./util.js?v=20";
+import {n,f,esc,localToday} from "./util.js?v=21";
 export async function render(view,{db,user,period}){
  const canWrite=user.role!=="rep",isAdmin=user.role==="admin",P=period?period.id:"",closed=!!(period&&period.closed);
  view.innerHTML=(canWrite?`
