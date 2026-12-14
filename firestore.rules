@@ -38,6 +38,7 @@ service cloud.firestore {
       allow update: if isAdmin() && col in ['saleAllocations','stockMovements','ledger','expenses']
                     && periodOpen(resource.data.periodId) && periodOpen(request.resource.data.periodId);
       allow delete: if isAdmin() && col == 'saleAllocations' && periodOpen(resource.data.periodId);
+      allow delete: if isAdmin() && col == 'ledger' && resource.data.type == 'payment' && periodOpen(resource.data.periodId);
       // سجلات لا تُعدَّل ولا تُحذف
       allow read: if isStaff() && col in ['ledger','stockMovements','auditLog'];
       allow create: if isStaff() && col in ['ledger','stockMovements','auditLog'];
