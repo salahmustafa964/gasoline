@@ -1,5 +1,5 @@
 import {collection,doc,getDoc,getDocs,query,where,runTransaction,writeBatch,serverTimestamp,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {n} from "./util.js?v=21";
+import {n} from "./util.js?v=24";
 const r3=x=>Math.round(x*1000)/1000,r2=x=>Math.round(x*100)/100;
 const aud=(user,action,col,id,before,after,pid="")=>({userId:user.uid,userName:user.name,periodId:pid,action,collection:col,docId:id,before,after,createdAt:serverTimestamp()});
 const byAge=(a,b)=>a.date.localeCompare(b.date)||(a.ts-b.ts);
@@ -87,4 +87,16 @@ export async function editPurchase(db,user,id,v){
    {date:p.date,supplierName:p.supplierName,liters:p.liters,pricePerLiter:p.pricePerLiter,transport:p.transport,stateFee:p.stateFee,otherCost:p.otherCost},
    {date,supplierName:sup,liters:L,pricePerLiter:P,transport:tr,stateFee:sf,otherCost:ot},p.periodId||""));
  });
+}
+
+// حذف سداد (يُسجَّل بقيمه في سجل العمليات)
+export async function deletePayment(db,user,id){
+ const ref=doc(db,"ledger",id),s=await getDoc(ref);
+ if(!s.exists())throw new Error("السداد غير موجود.");
+ const old=s.data();
+ if(old.type!=="payment")throw new Error("هذا ليس سدادًا.");
+ const b=writeBatch(db);
+ b.delete(ref);
+ b.set(doc(collection(db,"auditLog")),aud(user,"حذف سداد","ledger",id,{date:old.date,amount:-n(old.amount),accountName:old.accountName||"",method:old.method||"",note:old.note||"",repName:old.repName||"",entity:old.entity||""},null,old.periodId||""));
+ await b.commit();
 }

@@ -1,5 +1,5 @@
-import {n,f,esc,localToday} from "./util.js?v=21";
-import {loadAll,periodProfit} from "./profit.js?v=21";
+import {n,f,esc,localToday} from "./util.js?v=24";
+import {loadAll,periodProfit} from "./profit.js?v=24";
 export async function render(view,{db,period}){
  view.innerHTML='<p class="soon">جارٍ تحميل الأرقام...</p>';
  const D=await loadAll(db,period.id),today=localToday();
@@ -15,3 +15,4 @@ export async function render(view,{db,period}){
   ${drafts?`<div class="panel"><b>تنبيه:</b> يوجد ${drafts} تسوية بانتظار الاعتماد.</div>`:""}
   <div class="panel soon">صافي الربح = الربح الإجمالي − ترحيل ورسوم الشحنات المنتهية − العجز على الشركة + زيادة الجرد − المصروفات الإضافية. تكاليف شحنات لم تنتهِ بعد (${f(p.pending,2)}) لم تُخصم.</div>`;
 }
+export const BUILD=24;

@@ -1,9 +1,9 @@
-import {printDoc} from "./pdf.js?v=21";
-import {APP_NAME} from "../firebase-config.js?v=21";
+import {printDoc} from "./pdf.js?v=24";
+import {APP_NAME} from "../firebase-config.js?v=24";
 import {collection,doc,writeBatch,serverTimestamp,getDocs,query,limit,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {n,f,esc,localToday} from "./util.js?v=21";
-import {openForm,fe} from "./dlg.js?v=21";
-import {editSale,editPayment} from "./edits.js?v=21";
+import {n,f,esc,localToday} from "./util.js?v=24";
+import {openForm,fe} from "./dlg.js?v=24";
+import {editSale,editPayment,deletePayment} from "./edits.js?v=24";
 export async function render(view,{db,user,period}){
  const isAdmin=user.role==="admin";
  view.innerHTML=`
@@ -91,9 +91,10 @@ export async function render(view,{db,user,period}){
   <h3>الحمولات</h3>`+tbl(["التاريخ","الفترة","الجهة","اللترات","السعر","القيمة","المسدّد","الحساب / الطريقة","المتبقي",...(isAdmin?[""]:[])],
    S.map(x=>{const p=n(pd[x.id]);return `<tr><td>${esc(x.date)}</td><td>${esc(state.pn[x.periodId]||x.periodId)}</td><td>${esc(x.entity)}</td><td class="num">${f(x.liters,2)}</td><td class="num">${f(x.pricePerLiter,2)}</td><td class="num">${f(x.amount,2)}</td><td class="num">${f(p,2)}</td><td>${tg[x.id]?[...tg[x.id]].map(esc).join("، "):""}</td><td class="num"><b>${f(n(x.amount)-p,2)}</b></td>${isAdmin?`<td><button class="btn sm" data-es="${x.id}">تعديل</button></td>`:""}</tr>`}))+
   `<h3>السدادات والتسويات</h3>`+tbl(["التاريخ","النوع","المبلغ","الجهة","الحساب","الطريقة","ملحوظة",...(isAdmin?[""]:[])],
-   mv.map(x=>`<tr><td>${esc(x.date)}</td><td>${TY[x.type]||esc(x.type)}</td><td class="num">${x.type==="payment"?f(-n(x.amount),2):(n(x.amount)>0?"+":"")+f(x.amount,2)}</td><td>${esc(x.entity)}</td><td>${esc(x.accountName)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td>${isAdmin?`<td>${x.type==="payment"?`<button class="btn sm" data-ep="${x.id}">تعديل</button>`:""}</td>`:""}</tr>`))+`</div>`;
+   mv.map(x=>`<tr><td>${esc(x.date)}</td><td>${TY[x.type]||esc(x.type)}</td><td class="num">${x.type==="payment"?f(-n(x.amount),2):(n(x.amount)>0?"+":"")+f(x.amount,2)}</td><td>${esc(x.entity)}</td><td>${esc(x.accountName)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td>${isAdmin?`<td>${x.type==="payment"?`<button class="btn sm" data-ep="${x.id}">تعديل</button><button class="btn sm danger" data-dp="${x.id}">حذف</button>`:""}</td>`:""}</tr>`))+`</div>`;
   $("detail").querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>editLoad(b.dataset.es));
   $("detail").querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>editPay(b.dataset.ep));
+  $("detail").querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>delPay(b.dataset.dp));
   $("dpdf").onclick=()=>exportPdf(id);
  }
 
@@ -126,6 +127,9 @@ export async function render(view,{db,user,period}){
    {k:"method",label:"طريقة السداد",type:"select",options:[{v:"",t:"—"},{v:"كاش",t:"كاش"},{v:"بنكك",t:"بنكك"},{v:"تحويل آخر",t:"تحويل آخر"}]},{k:"note",label:"ملحوظة"}],
    values:{date:x.date,amount:-n(x.amount),accountId:x.accountId||"",method:x.method||"",note:x.note||""},
    onSubmit:async v=>{const a=state.accs.find(z=>z.id===v.accountId);await editPayment(db,user,id,v,a?a.name:"");await load()}})}
+ async function delPay(id){const x=cache.l.find(e=>e.id===id);if(!x)return;$("er").textContent="";$("ok").textContent="";
+  if(!confirm(`حذف سداد بمبلغ ${f(-n(x.amount),2)} بتاريخ ${x.date}؟ سيزيد المتبقي على المندوب بنفس المبلغ، ويبقى أثر الحذف في سجل العمليات.`))return;
+  try{await deletePayment(db,user,id);$("ok").textContent="تم حذف السداد.";await load()}catch(e){$("er").textContent=fe(e)}}
  function editRep(id){const r=state.reps.find(x=>x.id===id);
   openForm({title:"تعديل بيانات المندوب",fields:[{k:"name",label:"اسم المندوب",req:1},{k:"phone",label:"رقم الهاتف",type:"tel"}],values:{name:r.name,phone:r.phone},
    onSubmit:async v=>{const name=v.name.trim();if(!name)throw new Error("الاسم مطلوب.");
@@ -158,3 +162,4 @@ export async function render(view,{db,user,period}){
    await b.commit();$("ok").textContent="تم تسجيل السداد.";$("pa").value="";$("pn").value="";load()}catch(e){fail(e)}};
  load().catch(e=>{$("list").textContent="تعذّر التحميل: "+e.message});
 }
+export const BUILD=24;

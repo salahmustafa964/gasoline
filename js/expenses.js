@@ -1,6 +1,6 @@
-import {openForm,fe} from "./dlg.js?v=21";
+import {openForm,fe} from "./dlg.js?v=24";
 import {collection,doc,writeBatch,serverTimestamp,getDocs,query,orderBy,limit,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {n,f,esc,localToday} from "./util.js?v=21";
+import {n,f,esc,localToday} from "./util.js?v=24";
 const CATS=["إيجار","رواتب وأجور","وقود وتنقلات","صيانة","اتصالات وإنترنت","رسوم حكومية","أخرى"];
 export async function render(view,{db,user,period}){
  const isAdmin=user.role==="admin",t=localToday(),P=period.id;
@@ -62,3 +62,4 @@ export async function render(view,{db,user,period}){
  $("fr").onchange=draw;$("to").onchange=draw;
  try{await fetchAll();draw()}catch(e){$("out").textContent="تعذّر التحميل: "+e.message}
 }
+export const BUILD=24;

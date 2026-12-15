@@ -1,5 +1,5 @@
-import {openForm,fe} from "./dlg.js?v=21";
-import {editPurchase} from "./edits.js?v=21";
+import {openForm,fe} from "./dlg.js?v=24";
+import {editPurchase} from "./edits.js?v=24";
 import {collection,doc,writeBatch,serverTimestamp,query,orderBy,limit,getDocs,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const n=v=>Number(v)||0;
 const f=(v,d=0)=>n(v).toLocaleString("en-US",{maximumFractionDigits:d});
@@ -71,3 +71,4 @@ export async function render(view,{db,user,period}){
  });
  load().catch(e=>{$("list").textContent="تعذّر تحميل الشحنات: "+e.message});
 }
+export const BUILD=24;
