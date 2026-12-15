@@ -1,4 +1,4 @@
-import {esc} from "./util.js?v=22";
+import {esc} from "./util.js?v=23";
 const CSS=`#printroot{display:none}
 @media print{
 body>*:not(#printroot){display:none!important}

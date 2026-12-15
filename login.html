@@ -6,22 +6,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="الجازولين">
-<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="manifest" href="manifest.webmanifest?v=23">
 <link rel="icon" type="image/png" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>تسجيل الدخول</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22"></head>
+<link rel="stylesheet" href="style.css?v=23"></head>
 <body class="login"><form class="login-box" id="f">
 <h1 id="t">نظام الجازولين</h1><p>سجّل دخولك للمتابعة</p>
 <label for="e">البريد الإلكتروني</label><input id="e" type="email" required autocomplete="username">
 <label for="p">كلمة المرور</label><input id="p" type="password" required autocomplete="current-password">
 <button class="btn full" type="submit">دخول</button><div class="err" id="m" role="alert"></div></form>
 <script type="module">
-navigator.serviceWorker&&navigator.serviceWorker.register("sw.js?v=22").catch(()=>{});
+navigator.serviceWorker&&navigator.serviceWorker.register("sw.js?v=23").catch(()=>{});
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {firebaseConfig,APP_NAME} from "./firebase-config.js?v=22";
+import {firebaseConfig,APP_NAME} from "./firebase-config.js?v=23";
 document.getElementById("t").textContent=APP_NAME;
 const auth=getAuth(initializeApp(firebaseConfig));
 onAuthStateChanged(auth,u=>{if(u)location.href="index.html"});

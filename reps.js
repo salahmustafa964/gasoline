@@ -1,9 +1,9 @@
-import {printDoc} from "./pdf.js?v=22";
-import {APP_NAME} from "../firebase-config.js?v=22";
+import {printDoc} from "./pdf.js?v=23";
+import {APP_NAME} from "../firebase-config.js?v=23";
 import {collection,doc,writeBatch,serverTimestamp,getDocs,query,limit,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {n,f,esc,localToday} from "./util.js?v=22";
-import {openForm,fe} from "./dlg.js?v=22";
-import {editSale,editPayment,deletePayment} from "./edits.js?v=22";
+import {n,f,esc,localToday} from "./util.js?v=23";
+import {openForm,fe} from "./dlg.js?v=23";
+import {editSale,editPayment,deletePayment} from "./edits.js?v=23";
 export async function render(view,{db,user,period}){
  const isAdmin=user.role==="admin";
  view.innerHTML=`
